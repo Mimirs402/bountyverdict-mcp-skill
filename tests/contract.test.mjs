@@ -49,7 +49,11 @@ test("publishes one exact six-tool paid routing skill", async () => {
   assert.equal((skill.match(new RegExp(endpoint.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g")) || []).length, 1);
   assert.match(skill, /MCP protocol `2025-11-25`/);
   assert.match(skill, /free, non-settling x402 payment preview, not a verdict and not a purchase/);
-  assert.match(skill, /authorization for the exact Base USDC amount/);
+  assert.match(skill, /x402 v2 with exactly one `exact` payment option/);
+  assert.match(skill, /resource `mcp:\/\/tool\/<selected-tool-name>`/);
+  assert.match(skill, /0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913/);
+  assert.match(skill, /0x4aa55988fA032FBbB8DDEf496b0f194FEc62D614/);
+  assert.match(skill, /Reject any extra option or mismatch/);
   assert.match(skill, /Never blind-retry after an ambiguous post-authorization transport failure/);
   assert.match(skill, /private, proprietary, credential-bearing, or secret-bearing data/);
   assert.match(skill, /Follow its `service_reuse` tuple exactly/);

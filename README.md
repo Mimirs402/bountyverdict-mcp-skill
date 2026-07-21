@@ -2,7 +2,13 @@
 
 This repository is a marketplace-specific Agent Skill adapter for the canonical [BountyVerdict](https://github.com/cristianmoroaica/bountyverdict) MCP server. It gives compatible agents one task-first router for six paid, read-only GitHub and MCP decision tools. It is not a second server or a new product.
 
-Install the skill from this repository:
+After AgentSkills.in indexes the repository, install its marketplace entry:
+
+```bash
+npx agent-skills-cli install @cristianmoroaica/route-github-agent-decisions
+```
+
+Or install the same skill directly from its canonical GitHub repository:
 
 ```bash
 npx skills add cristianmoroaica/bountyverdict-mcp-skill --skill route-github-agent-decisions
