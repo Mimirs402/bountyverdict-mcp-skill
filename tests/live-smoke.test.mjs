@@ -108,6 +108,7 @@ test("live remote exposes six strict read-only tools and all exact unsigned paym
     assert.equal(tool.annotations.readOnlyHint, true, name);
     assert.equal(tool.annotations.destructiveHint, false, name);
     assert.equal(tool.annotations.idempotentHint, true, name);
+    assert.equal(tool.annotations.openWorldHint, true, name);
     assert.match(tool.description, /free, non-settling preview/i, name);
     assert.match(tool.description, /Payment occurs only after an authorized retry/i, name);
     assert.ok(tool.description.includes(`Costs ${contract.displayPrice} USDC`), name);
