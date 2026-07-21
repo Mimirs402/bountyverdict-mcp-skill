@@ -1,6 +1,6 @@
 ---
 name: route-github-agent-decisions
-description: Route public GitHub bounty selection, repository agent-readiness, failed Actions diagnosis, flaky retry, and MCP tools-list compatibility decisions to the exact paid, read-only BountyVerdict MCP tool. Use when an agent must decide whether to pursue one bounty, rank several bounties, audit repository instructions, explain a failed workflow, retry once or fix, or accept an MCP catalog change.
+description: Route public GitHub bounty claimability and ranking, AGENTS.md agent-readiness audits, GitHub Actions and CI failure root-cause diagnosis, flaky workflow retry decisions, and MCP tools/list schema-drift or breaking-change checks to the exact paid, read-only BountyVerdict MCP tool. Use when an agent must decide whether to pursue one bounty, rank several bounties, audit repository instructions, explain failed workflow logs, retry once or fix, or accept an MCP catalog change.
 ---
 
 # Route GitHub Agent Decisions

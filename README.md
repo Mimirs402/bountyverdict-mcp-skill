@@ -1,6 +1,6 @@
 # BountyVerdict MCP skill
 
-This repository is a marketplace-specific Agent Skill adapter for the canonical [BountyVerdict](https://github.com/cristianmoroaica/bountyverdict) MCP server. It gives compatible agents one task-first router for six paid, read-only GitHub and MCP decision tools. It is not a second server or a new product.
+This repository is a marketplace-specific Agent Skill adapter for the canonical [BountyVerdict](https://github.com/cristianmoroaica/bountyverdict) MCP server. It gives compatible agents one task-first router for six paid, read-only decisions: GitHub bounty claimability and ranking, repository `AGENTS.md` readiness, GitHub Actions or CI failure root-cause diagnosis, flaky workflow retry, and MCP `tools/list` schema-drift or breaking-change checks. It is not a second server or a new product.
 
 After AgentSkills.in indexes the repository, install its marketplace entry:
 
