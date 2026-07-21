@@ -81,7 +81,8 @@ test("publishes one exact six-tool paid routing skill", async () => {
   assert.match(skill, /0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913/);
   assert.match(skill, /0x4aa55988fA032FBbB8DDEf496b0f194FEc62D614/);
   assert.match(skill, /Reject any extra payment option or mismatch/);
-  assert.match(skill, /io\.github\.cristianmoroaica\/bountyverdict\/http-payment-handoff/);
+  assert.match(skill, /canonical extension `io\.github\.Mimirs402\/bountyverdict\/http-payment-handoff`/);
+  assert.match(skill, /legacy alias `io\.github\.cristianmoroaica\/bountyverdict\/http-payment-handoff`/);
   assert.match(skill, /https:\/\/github\.com\/Mimirs402\/bountyverdict/);
   assert.doesNotMatch(skill, /https:\/\/github\.com\/cristianmoroaica\/bountyverdict(?:\/|$)/);
   assert.match(skill, /wallet_mcp\.capability.*make_x402_request/s);
@@ -97,7 +98,7 @@ test("publishes one exact six-tool paid routing skill", async () => {
 test("declares the same secret-free source-marked MCP dependency", async () => {
   const metadata = await readFile(agentMetadataPath, "utf8");
   assert.match(metadata, /type: "mcp"/);
-  assert.match(metadata, /value: "io\.github\.cristianmoroaica\/bountyverdict"/);
+  assert.match(metadata, /value: "io\.github\.Mimirs402\/bountyverdict"/);
   assert.match(metadata, /transport: "streamable_http"/);
   assert.match(metadata, new RegExp(endpoint.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   assert.doesNotMatch(metadata, /token|secret|authorization|payment-signature/i);

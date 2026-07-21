@@ -4,7 +4,8 @@ import test from "node:test";
 const endpoint = "https://bountyverdict-agent-production.mimirslab.workers.dev/mcp?source=agent-skills-marketplace";
 const asset = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913";
 const payTo = "0x4aa55988fa032fbbb8ddef496b0f194fec62d614";
-const handoffExtension = "io.github.cristianmoroaica/bountyverdict/http-payment-handoff";
+const handoffExtension = "io.github.Mimirs402/bountyverdict/http-payment-handoff";
+const legacyHandoffExtension = "io.github.cristianmoroaica/bountyverdict/http-payment-handoff";
 const snapshot = {
   protocol_version: "2025-11-25",
   complete: true,
@@ -134,6 +135,7 @@ test("live remote exposes six strict read-only tools and all exact unsigned paym
     assert.equal(challenge.resource.serviceName, contract.serviceName, name);
     assert.ok(challenge.resource.description.startsWith(tool.description), name);
     const handoff = challenge.extensions[handoffExtension];
+    assert.deepEqual(challenge.extensions[legacyHandoffExtension], handoff, name);
     assert.equal(handoff.info.selection_preview.product, contract.serviceName, name);
     assert.equal(handoff.info.selection_preview.price, contract.displayPrice, name);
     assert.equal(handoff.info.selection_preview.currency, "USDC", name);

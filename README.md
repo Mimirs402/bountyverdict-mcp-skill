@@ -21,6 +21,6 @@ The skill contains no credentials. Using a paid tool requires a compatible x402 
 - [Support](https://github.com/Mimirs402/bountyverdict/issues)
 - [Private security reports](https://github.com/Mimirs402/bountyverdict/security/advisories/new)
 
-The MCP dependency still uses the legacy official Registry identifier `io.github.cristianmoroaica/bountyverdict` for wire compatibility. Repository ownership, installation, support, and security reporting use the dedicated Mimir's Lab account.
+The MCP dependency uses the canonical official Registry identifier `io.github.Mimirs402/bountyverdict`. Its payment challenge temporarily retains a byte-equivalent legacy extension alias for already-installed clients.
 
 MIT licensed. BountyVerdict remains the canonical implementation and support boundary.
