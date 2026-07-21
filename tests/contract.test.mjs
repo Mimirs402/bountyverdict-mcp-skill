@@ -79,6 +79,8 @@ test("publishes one exact six-tool paid routing skill", async () => {
   assert.match(skill, /0x4aa55988fA032FBbB8DDEf496b0f194FEc62D614/);
   assert.match(skill, /Reject any extra option or mismatch/);
   assert.match(skill, /io\.github\.cristianmoroaica\/bountyverdict\/http-payment-handoff/);
+  assert.match(skill, /https:\/\/github\.com\/Mimirs402\/bountyverdict/);
+  assert.doesNotMatch(skill, /https:\/\/github\.com\/cristianmoroaica\/bountyverdict(?:\/|$)/);
   assert.match(skill, /wallet_mcp\.capability.*make_x402_request/s);
   assert.match(skill, /agentic_wallet\.executable.*agentic_wallet\.argv/s);
   assert.match(skill, /Never join it into a shell string/);

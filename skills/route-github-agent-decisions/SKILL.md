@@ -45,6 +45,8 @@ The tools are read-only. They do not claim bounties, modify repositories, rerun 
 
 ## Canonical ownership
 
-- Source, support, and license: https://github.com/cristianmoroaica/bountyverdict
-- Privacy: https://github.com/cristianmoroaica/bountyverdict/blob/main/PRIVACY.md
-- Private security reports: https://github.com/cristianmoroaica/bountyverdict/security/advisories/new
+- Source, support, and license: https://github.com/Mimirs402/bountyverdict
+- Privacy: https://github.com/Mimirs402/bountyverdict/blob/main/PRIVACY.md
+- Private security reports: https://github.com/Mimirs402/bountyverdict/security/advisories/new
+
+The payment handoff extension retains its legacy official Registry identifier for wire compatibility. Do not infer repository ownership from that protocol identifier.
