@@ -72,12 +72,15 @@ test("publishes one exact six-tool paid routing skill", async () => {
   assert.equal((skill.match(/\$0\.(?:02|03|04|05|07|40) USDC/g) || []).length, 6);
   assert.equal((skill.match(new RegExp(endpoint.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g")) || []).length, 1);
   assert.match(skill, /MCP protocol `2025-11-25`/);
-  assert.match(skill, /free, non-settling x402 payment preview, not a verdict and not a purchase/);
+  assert.match(skill, /cannot charge and returns a free \$0 structured selection preview, exact x402 quote, and payment handoff/);
+  assert.match(skill, /`selection_preview`.*selected product and human price/s);
+  assert.match(skill, /`unsigned_call_can_charge` to `false`/);
+  assert.match(skill, /reject a preview that contains caller arguments/);
   assert.match(skill, /x402 v2 with exactly one `exact` payment option/);
   assert.match(skill, /resource `mcp:\/\/tool\/<selected-tool-name>`/);
   assert.match(skill, /0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913/);
   assert.match(skill, /0x4aa55988fA032FBbB8DDEf496b0f194FEc62D614/);
-  assert.match(skill, /Reject any extra option or mismatch/);
+  assert.match(skill, /Reject any extra payment option or mismatch/);
   assert.match(skill, /io\.github\.cristianmoroaica\/bountyverdict\/http-payment-handoff/);
   assert.match(skill, /https:\/\/github\.com\/Mimirs402\/bountyverdict/);
   assert.doesNotMatch(skill, /https:\/\/github\.com\/cristianmoroaica\/bountyverdict(?:\/|$)/);

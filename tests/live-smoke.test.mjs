@@ -4,6 +4,7 @@ import test from "node:test";
 const endpoint = "https://bountyverdict-agent-production.mimirslab.workers.dev/mcp?source=agent-skills-marketplace";
 const asset = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913";
 const payTo = "0x4aa55988fa032fbbb8ddef496b0f194fec62d614";
+const handoffExtension = "io.github.cristianmoroaica/bountyverdict/http-payment-handoff";
 const snapshot = {
   protocol_version: "2025-11-25",
   complete: true,
@@ -109,9 +110,9 @@ test("live remote exposes six strict read-only tools and all exact unsigned paym
     assert.equal(tool.annotations.destructiveHint, false, name);
     assert.equal(tool.annotations.idempotentHint, true, name);
     assert.equal(tool.annotations.openWorldHint, true, name);
-    assert.match(tool.description, /free, non-settling preview/i, name);
-    assert.match(tool.description, /Payment occurs only after an authorized retry/i, name);
-    assert.ok(tool.description.includes(`Costs ${contract.displayPrice} USDC`), name);
+    assert.match(tool.description, /^First unsigned call with real input cannot charge/i, name);
+    assert.match(tool.description, /Only an authorized signed retry costs/i, name);
+    assert.ok(tool.description.includes(`${contract.displayPrice} USDC`), name);
 
     const preview = await rpc(id++, "tools/call", { name, arguments: contract.arguments });
     assert.equal(preview.result.isError, true, name);
@@ -132,6 +133,17 @@ test("live remote exposes six strict read-only tools and all exact unsigned paym
     assert.equal(challenge.resource.mimeType, "application/json", name);
     assert.equal(challenge.resource.serviceName, contract.serviceName, name);
     assert.ok(challenge.resource.description.startsWith(tool.description), name);
+    const handoff = challenge.extensions[handoffExtension];
+    assert.equal(handoff.info.selection_preview.product, contract.serviceName, name);
+    assert.equal(handoff.info.selection_preview.price, contract.displayPrice, name);
+    assert.equal(handoff.info.selection_preview.currency, "USDC", name);
+    assert.equal(handoff.info.selection_preview.unsigned_call_can_charge, false, name);
+    assert.equal(typeof handoff.info.selection_preview.use_when, "string", name);
+    assert.equal(typeof handoff.info.selection_preview.not_for, "string", name);
+    assert.ok(Array.isArray(handoff.info.selection_preview.decision_returned), name);
+    assert.equal(typeof handoff.info.selection_preview.why_pay, "string", name);
+    assert.match(handoff.info.selection_preview.free_sample, /^https:\/\/bountyverdict-agent-production\.mimirslab\.workers\.dev\/api\//, name);
+    assert.equal(JSON.stringify(handoff.info.selection_preview).includes("nodejs/node"), false, name);
   }
 
   const invalid = await rpc(id, "tools/call", {

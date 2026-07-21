@@ -14,7 +14,7 @@ Install directly from the canonical public repository:
 npx skills add Mimirs402/bountyverdict-mcp-skill --skill route-github-agent-decisions
 ```
 
-The skill contains no credentials. Using a paid tool requires a compatible x402 wallet, a valid public input, and authorization for the exact displayed Base USDC price. A valid unsigned call is only a free, non-settling payment preview.
+The skill contains no credentials. Using a paid tool requires a compatible x402 wallet, a valid public input, and authorization for the exact displayed Base USDC price. A valid unsigned call cannot charge; it returns a free $0 selection preview, exact quote, and payment handoff.
 
 - [Canonical documentation](https://mimirs402.github.io/bountyverdict/)
 - [Privacy policy](https://github.com/Mimirs402/bountyverdict/blob/main/PRIVACY.md)
