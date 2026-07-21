@@ -1,6 +1,6 @@
 ---
 name: route-github-agent-decisions
-description: "Route GitHub decisions: bounty worth working on; which bounty to choose; audit AGENTS.md/coding-agent readiness; why Actions failed; retry failed Action; will MCP tools/list changes break clients?"
+description: "Diagnose why a GitHub Actions run failed and find its root cause; decide whether to retry that failed Action once; check or rank GitHub bounties; audit AGENTS.md readiness; detect MCP schema drift."
 ---
 
 # Route GitHub Agent Decisions

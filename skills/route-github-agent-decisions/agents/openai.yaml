@@ -1,6 +1,6 @@
 interface:
   display_name: "GitHub Agent Decision Router"
-  short_description: "Route bounty, AGENTS.md, CI retry, and MCP drift"
+  short_description: "Diagnose Actions failures and retry safety; route GitHub decisions"
   default_prompt: "Use $route-github-agent-decisions to check this public GitHub bounty, audit AGENTS.md, diagnose or retry a failed GitHub Action, or gate an MCP schema change."
 dependencies:
   tools:

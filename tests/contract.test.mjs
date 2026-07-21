@@ -7,6 +7,7 @@ const root = new URL("../", import.meta.url);
 const skillPath = new URL("../skills/route-github-agent-decisions/SKILL.md", import.meta.url);
 const agentMetadataPath = new URL("../skills/route-github-agent-decisions/agents/openai.yaml", import.meta.url);
 const endpoint = "https://bountyverdict-agent-production.mimirslab.workers.dev/mcp?source=agent-skills-marketplace";
+const taskFirstDescription = "Diagnose why a GitHub Actions run failed and find its root cause; decide whether to retry that failed Action once; check or rank GitHub bounties; audit AGENTS.md readiness; detect MCP schema drift.";
 const tools = new Map([
   ["check_github_bounty", "$0.05 USDC"],
   ["rank_github_bounties", "$0.40 USDC"],
@@ -40,14 +41,14 @@ test("publishes one exact six-tool paid routing skill", async () => {
   const keys = [...frontmatter[1].matchAll(/^([a-z_]+):/gm)].map((match) => match[1]);
   assert.deepEqual(keys, ["name", "description"]);
   assert.match(frontmatter[1], /^name: route-github-agent-decisions$/m);
+  assert.ok(frontmatter[1].includes(`description: "${taskFirstDescription}"`));
   for (const triggerPhrase of [
-    "bounty worth working on",
-    "which bounty to choose",
-    "audit AGENTS.md",
-    "coding-agent readiness",
-    "why Actions failed",
-    "retry failed Action",
-    "MCP tools/list changes break clients",
+    "GitHub Actions run failed",
+    "root cause",
+    "retry that failed Action once",
+    "check or rank GitHub bounties",
+    "audit AGENTS.md readiness",
+    "detect MCP schema drift",
   ]) {
     assert.ok(frontmatter[1].includes(triggerPhrase), triggerPhrase);
   }
