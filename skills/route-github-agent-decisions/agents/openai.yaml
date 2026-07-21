@@ -1,0 +1,11 @@
+interface:
+  display_name: "GitHub Agent Decision Router"
+  short_description: "Route six paid GitHub and MCP decisions"
+  default_prompt: "Use $route-github-agent-decisions to choose the exact BountyVerdict MCP check for this public GitHub or MCP-catalog decision."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "io.github.cristianmoroaica/bountyverdict"
+      description: "Six paid, read-only GitHub and MCP decision tools"
+      transport: "streamable_http"
+      url: "https://bountyverdict-agent-production.mimirslab.workers.dev/mcp?source=agent-skills-marketplace"

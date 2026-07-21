@@ -1,0 +1,77 @@
+import assert from "node:assert/strict";
+import { readdir, readFile } from "node:fs/promises";
+import { join, relative } from "node:path";
+import test from "node:test";
+
+const root = new URL("../", import.meta.url);
+const skillPath = new URL("../skills/route-github-agent-decisions/SKILL.md", import.meta.url);
+const agentMetadataPath = new URL("../skills/route-github-agent-decisions/agents/openai.yaml", import.meta.url);
+const endpoint = "https://bountyverdict-agent-production.mimirslab.workers.dev/mcp?source=agent-skills-marketplace";
+const tools = new Map([
+  ["check_github_bounty", "$0.05 USDC"],
+  ["rank_github_bounties", "$0.40 USDC"],
+  ["audit_agent_harness", "$0.03 USDC"],
+  ["diagnose_github_actions_run", "$0.04 USDC"],
+  ["classify_github_actions_flake", "$0.07 USDC"],
+  ["check_mcp_tool_drift", "$0.02 USDC"],
+]);
+
+async function files(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const found = [];
+  for (const entry of entries) {
+    if ([".git", "node_modules"].includes(entry.name)) continue;
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) found.push(...await files(path));
+    else found.push(path);
+  }
+  return found;
+}
+
+test("publishes one exact six-tool paid routing skill", async () => {
+  const rootPath = new URL(".", root).pathname;
+  const allFiles = await files(rootPath);
+  const skillFiles = allFiles.filter((path) => path.endsWith("SKILL.md"));
+  assert.deepEqual(skillFiles.map((path) => relative(rootPath, path)), ["skills/route-github-agent-decisions/SKILL.md"]);
+
+  const skill = await readFile(skillPath, "utf8");
+  const frontmatter = skill.match(/^---\n([\s\S]*?)\n---\n/);
+  assert.ok(frontmatter);
+  const keys = [...frontmatter[1].matchAll(/^([a-z_]+):/gm)].map((match) => match[1]);
+  assert.deepEqual(keys, ["name", "description"]);
+  assert.match(frontmatter[1], /^name: route-github-agent-decisions$/m);
+
+  for (const [name, price] of tools) {
+    assert.equal((skill.match(new RegExp(`\\b${name}\\b`, "g")) || []).length, 1, name);
+    assert.ok(skill.includes("| `" + name + "` | " + price + " |"), name);
+  }
+  assert.equal((skill.match(/\$0\.(?:02|03|04|05|07|40) USDC/g) || []).length, 6);
+  assert.equal((skill.match(new RegExp(endpoint.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g")) || []).length, 1);
+  assert.match(skill, /MCP protocol `2025-11-25`/);
+  assert.match(skill, /free, non-settling x402 payment preview, not a verdict and not a purchase/);
+  assert.match(skill, /authorization for the exact Base USDC amount/);
+  assert.match(skill, /Never blind-retry after an ambiguous post-authorization transport failure/);
+  assert.match(skill, /private, proprietary, credential-bearing, or secret-bearing data/);
+  assert.match(skill, /Follow its `service_reuse` tuple exactly/);
+  assert.doesNotMatch(skill, /audit_agent_skill|\/api\/skill|preflight-agent-skills|server\.json|auto[-_ ]?pay/i);
+});
+
+test("declares the same secret-free source-marked MCP dependency", async () => {
+  const metadata = await readFile(agentMetadataPath, "utf8");
+  assert.match(metadata, /type: "mcp"/);
+  assert.match(metadata, /value: "io\.github\.cristianmoroaica\/bountyverdict"/);
+  assert.match(metadata, /transport: "streamable_http"/);
+  assert.match(metadata, new RegExp(endpoint.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  assert.doesNotMatch(metadata, /token|secret|authorization|payment-signature/i);
+});
+
+test("repository contains no secret-bearing file types or credential assignments", async () => {
+  const rootPath = new URL(".", root).pathname;
+  const allFiles = await files(rootPath);
+  for (const path of allFiles) {
+    const name = relative(rootPath, path);
+    assert.doesNotMatch(name, /(^|\/)(\.env(?:\.|$)|\.dev\.vars$)|\.(?:key|pem|p12|pfx)$/i);
+    const content = await readFile(path, "utf8");
+    assert.doesNotMatch(content, /(?:api[_-]?key|private[_-]?key|wallet[_-]?secret|client[_-]?secret|payment-signature)\s*[:=]\s*["'][^"']+/i, name);
+  }
+});
