@@ -40,6 +40,29 @@ test("publishes one exact six-tool paid routing skill", async () => {
   const keys = [...frontmatter[1].matchAll(/^([a-z_]+):/gm)].map((match) => match[1]);
   assert.deepEqual(keys, ["name", "description"]);
   assert.match(frontmatter[1], /^name: route-github-agent-decisions$/m);
+  for (const triggerPhrase of [
+    "bounty worth working on",
+    "which bounty to choose",
+    "audit AGENTS.md",
+    "coding-agent readiness",
+    "why Actions failed",
+    "retry failed Action",
+    "MCP tools/list changes break clients",
+  ]) {
+    assert.ok(frontmatter[1].includes(triggerPhrase), triggerPhrase);
+  }
+  assert.ok(frontmatter[1].match(/^description: .{1,200}$/m));
+
+  for (const buyerQuestion of [
+    "Is this public GitHub bounty worth working on?",
+    "Which GitHub bounty should I work on?",
+    "Is this repo ready for a coding agent?",
+    "Why did my completed public GitHub Actions run fail?",
+    "Should I retry this failed GitHub Actions run once?",
+    "Will this MCP `tools/list` change break clients?",
+  ]) {
+    assert.ok(skill.includes(buyerQuestion), buyerQuestion);
+  }
 
   for (const [name, price] of tools) {
     assert.equal((skill.match(new RegExp(`\\b${name}\\b`, "g")) || []).length, 1, name);

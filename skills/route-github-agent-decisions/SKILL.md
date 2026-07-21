@@ -1,6 +1,6 @@
 ---
 name: route-github-agent-decisions
-description: Route public GitHub bounty claimability and ranking, AGENTS.md agent-readiness audits, GitHub Actions and CI failure root-cause diagnosis, flaky workflow retry decisions, and MCP tools/list schema-drift or breaking-change checks to the exact paid, read-only BountyVerdict MCP tool. Use when an agent must decide whether to pursue one bounty, rank several bounties, audit repository instructions, explain failed workflow logs, retry once or fix, or accept an MCP catalog change.
+description: "Route GitHub decisions: bounty worth working on; which bounty to choose; audit AGENTS.md/coding-agent readiness; why Actions failed; retry failed Action; will MCP tools/list changes break clients?"
 ---
 
 # Route GitHub Agent Decisions
@@ -21,12 +21,12 @@ Use MCP protocol `2025-11-25`. The `source` value is a fixed, coarse distributio
 
 | Decision needed | Tool | Maximum exact price |
 | --- | --- | ---: |
-| Check one public bounty issue before coding | `check_github_bounty` | $0.05 USDC |
-| Rank 2–10 public bounty issues | `rank_github_bounties` | $0.40 USDC |
-| Audit public repository instructions for a coding agent | `audit_agent_harness` | $0.03 USDC |
-| Diagnose a completed failed public GitHub Actions run | `diagnose_github_actions_run` | $0.04 USDC |
-| Decide whether a completed failed run merits one retry | `classify_github_actions_flake` | $0.07 USDC |
-| Gate a changed MCP `tools/list` catalog | `check_mcp_tool_drift` | $0.02 USDC |
+| Is this public GitHub bounty worth working on? | `check_github_bounty` | $0.05 USDC |
+| Which GitHub bounty should I work on? Rank 2–10 issues | `rank_github_bounties` | $0.40 USDC |
+| Is this repo ready for a coding agent? Audit `AGENTS.md` | `audit_agent_harness` | $0.03 USDC |
+| Why did my completed public GitHub Actions run fail? | `diagnose_github_actions_run` | $0.04 USDC |
+| Should I retry this failed GitHub Actions run once? | `classify_github_actions_flake` | $0.07 USDC |
+| Will this MCP `tools/list` change break clients? | `check_mcp_tool_drift` | $0.02 USDC |
 
 Do not route skill-security audits: this MCP surface intentionally has no such tool. Do not substitute a nearby tool merely because its price is lower.
 

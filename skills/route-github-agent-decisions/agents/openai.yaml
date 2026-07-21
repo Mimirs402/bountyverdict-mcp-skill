@@ -1,7 +1,7 @@
 interface:
   display_name: "GitHub Agent Decision Router"
-  short_description: "Route GitHub Actions, bounty, and MCP drift decisions"
-  default_prompt: "Use $route-github-agent-decisions to choose the exact BountyVerdict check for this public GitHub bounty, CI failure, or MCP schema-drift decision."
+  short_description: "Route bounty, AGENTS.md, CI retry, and MCP drift"
+  default_prompt: "Use $route-github-agent-decisions to check this public GitHub bounty, audit AGENTS.md, diagnose or retry a failed GitHub Action, or gate an MCP schema change."
 dependencies:
   tools:
     - type: "mcp"
