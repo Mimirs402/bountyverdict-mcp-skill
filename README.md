@@ -5,8 +5,8 @@ This repository is a marketplace-specific Agent Skill adapter for the canonical 
 ## Find or install the skill
 
 - [Dedicated GitHub source](https://github.com/Mimirs402/bountyverdict-mcp-skill/tree/main/skills/route-github-agent-decisions)
-- [Legacy Agent-Skills.md listing](https://agent-skills.md/skills/cristianmoroaica/bountyverdict-mcp-skill/route-github-agent-decisions)
-- [Legacy askill listing](https://askill.sh/skills/703721)
+- [Agent-Skills.md listing](https://agent-skills.md/skills/Mimirs402/bountyverdict-mcp-skill/route-github-agent-decisions)
+- [askill listing](https://askill.sh/skills/703722)
 
 Install directly from the canonical public repository:
 

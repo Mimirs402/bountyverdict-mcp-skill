@@ -25,7 +25,7 @@ jobs:
       - run: node --test tests/contract.test.mjs
 
   live-smoke:
-    if: github.repository == 'cristianmoroaica/bountyverdict-mcp-skill' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    if: github.repository == 'Mimirs402/bountyverdict-mcp-skill' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262

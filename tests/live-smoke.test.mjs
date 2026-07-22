@@ -60,6 +60,7 @@ const contracts = new Map([
     amount: "20000",
     displayPrice: "$0.02",
     serviceName: "MCPDriftVerdict",
+    openWorldHint: false,
     required: ["contract_version", "subject", "annotation_source_trust", "baseline", "current"],
     arguments: {
       contract_version: "mcp-drift/1",
@@ -110,7 +111,7 @@ test("live remote exposes six strict read-only tools and all exact unsigned paym
     assert.equal(tool.annotations.readOnlyHint, true, name);
     assert.equal(tool.annotations.destructiveHint, false, name);
     assert.equal(tool.annotations.idempotentHint, true, name);
-    assert.equal(tool.annotations.openWorldHint, true, name);
+    assert.equal(tool.annotations.openWorldHint, contract.openWorldHint ?? true, name);
     assert.match(tool.description, /^First unsigned call with real input cannot charge/i, name);
     assert.match(tool.description, /Only an authorized signed retry costs/i, name);
     assert.ok(tool.description.includes(`${contract.displayPrice} USDC`), name);
