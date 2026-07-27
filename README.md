@@ -1,6 +1,6 @@
 # BountyVerdict MCP skill
 
-This repository is a marketplace-specific Agent Skill adapter for the canonical [BountyVerdict](https://github.com/Mimirs402/bountyverdict) MCP server. It gives compatible agents one task-first router to check or rank GitHub bounties, audit `AGENTS.md`, diagnose a GitHub Actions root cause, decide whether to retry a failed GitHub Action, and detect MCP `tools/list` schema drift. Those are the same six paid, read-only BountyVerdict decisions—not a second server or a new product.
+This repository is a marketplace-specific Agent Skill adapter for the canonical [BountyVerdict](https://github.com/Mimirs402/bountyverdict) MCP server. It routes agents to six paid, read-only decisions: check or rank GitHub bounties, audit `AGENTS.md`, diagnose a GitHub Actions root cause, decide whether to retry a failed GitHub Action, and detect MCP `tools/list` schema drift. When the connected service exposes its free deterministic selector, the skill uses it first; otherwise it routes from the same task table. This is not a second server or a new paid product.
 
 ## Find or install the skill
 
@@ -14,7 +14,7 @@ Install directly from the canonical public repository:
 npx skills add Mimirs402/bountyverdict-mcp-skill --skill route-github-agent-decisions
 ```
 
-The skill contains no credentials. Using a paid tool requires a compatible x402 wallet, a valid public input, and authorization for the exact displayed Base USDC price. A valid unsigned call cannot charge; it returns a free $0 selection preview, exact quote, and payment handoff.
+The skill contains no credentials. Using a paid tool requires a compatible x402 wallet, a valid public input, and authorization for the exact displayed Base USDC price. The optional selector is free. A valid unsigned paid call cannot charge; it returns a free $0 selection preview, exact quote, and payment handoff.
 
 - [Canonical documentation](https://mimirs402.github.io/bountyverdict/)
 - [Privacy policy](https://github.com/Mimirs402/bountyverdict/blob/main/PRIVACY.md)
