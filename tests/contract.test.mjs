@@ -29,7 +29,7 @@ async function files(directory) {
   return found;
 }
 
-test("publishes one exact six-tool paid routing skill", async () => {
+test("publishes one exact six-paid-tool routing skill with an optional free selector", async () => {
   const rootPath = new URL(".", root).pathname;
   const allFiles = await files(rootPath);
   const skillFiles = allFiles.filter((path) => path.endsWith("SKILL.md"));
@@ -73,6 +73,11 @@ test("publishes one exact six-tool paid routing skill", async () => {
   assert.equal((skill.match(/\$0\.(?:02|03|04|05|07|40) USDC/g) || []).length, 6);
   assert.equal((skill.match(new RegExp(endpoint.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g")) || []).length, 1);
   assert.match(skill, /MCP protocol `2025-11-25`/);
+  assert.match(skill, /If it includes `choose_github_agent_decision`, call that free deterministic selector/);
+  assert.match(skill, /`one_bounty`.*`repository_agent_instructions`.*`github_actions_root_cause`.*`github_actions_retry_decision`.*`mcp_tools_change`/s);
+  assert.match(skill, /for `bounty_portfolio`, also send `candidate_count` from 2–10 and `needs_ranked_response`/);
+  assert.match(skill, /If the selector is absent, route directly from the table/);
+  assert.match(skill, /Never treat its argument template as real input/);
   assert.match(skill, /cannot charge and returns a free \$0 structured selection preview, exact x402 quote, and payment handoff/);
   assert.match(skill, /`selection_preview`.*selected product and human price/s);
   assert.match(skill, /`unsigned_call_can_charge` to `false`/);
@@ -86,7 +91,12 @@ test("publishes one exact six-tool paid routing skill", async () => {
   assert.match(skill, /legacy alias `io\.github\.cristianmoroaica\/bountyverdict\/http-payment-handoff`/);
   assert.match(skill, /https:\/\/github\.com\/Mimirs402\/bountyverdict/);
   assert.doesNotMatch(skill, /https:\/\/github\.com\/cristianmoroaica\/bountyverdict(?:\/|$)/);
-  assert.match(skill, /wallet_mcp\.capability.*make_x402_request/s);
+  assert.match(skill, /handoff version `1`.*wallet_mcp\.capability.*make_x402_request/s);
+  assert.match(skill, /version `2`.*wallet_mcp\.tool_name.*make_http_request_with_x402/s);
+  assert.match(skill, /execution_kind.*equivalent_rest_request/s);
+  assert.match(skill, /payment\.coinbase_wallet_mcp.*equal.*wallet_mcp/s);
+  assert.match(skill, /Reject every other handoff version/);
+  assert.match(skill, /charge_state.*unsigned_not_charged/s);
   assert.match(skill, /agentic_wallet\.executable.*agentic_wallet\.argv/s);
   assert.match(skill, /Never join it into a shell string/);
   assert.match(skill, /do not also retry the MCP tool and pay twice/);

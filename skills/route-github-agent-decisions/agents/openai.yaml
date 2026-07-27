@@ -6,6 +6,6 @@ dependencies:
   tools:
     - type: "mcp"
       value: "io.github.Mimirs402/bountyverdict"
-      description: "Six paid, read-only GitHub and MCP decision tools"
+      description: "Optional free selector plus six paid, read-only decision tools"
       transport: "streamable_http"
       url: "https://bountyverdict-agent-production.mimirslab.workers.dev/mcp?source=agent-skills-marketplace"

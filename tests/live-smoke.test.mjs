@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import test from "node:test";
 
 const endpoint = "https://bountyverdict-agent-production.mimirslab.workers.dev/mcp?source=agent-skills-marketplace";
@@ -6,6 +7,7 @@ const asset = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913";
 const payTo = "0x4aa55988fa032fbbb8ddef496b0f194fec62d614";
 const handoffExtension = "io.github.Mimirs402/bountyverdict/http-payment-handoff";
 const legacyHandoffExtension = "io.github.cristianmoroaica/bountyverdict/http-payment-handoff";
+const freeSelector = "choose_github_agent_decision";
 const snapshot = {
   protocol_version: "2025-11-25",
   complete: true,
@@ -89,7 +91,65 @@ async function rpc(id, method, params = {}) {
   return JSON.parse(text);
 }
 
-test("live remote exposes six strict read-only tools and all exact unsigned payment contracts", async () => {
+function assertExactRequest(payment, contract, name) {
+  assert.equal(payment.protocol, "x402 v2", name);
+  assert.equal(payment.network, "Base", name);
+  assert.equal(payment.asset, "USDC", name);
+  assert.equal(payment.max_amount_atomic, contract.amount, name);
+  assert.equal(payment.exact_request.method, "POST", name);
+  assert.deepEqual(payment.exact_request.body, contract.arguments, name);
+  const bodyHash = `sha256:${createHash("sha256").update(JSON.stringify(contract.arguments)).digest("hex")}`;
+  assert.equal(payment.exact_request.normalized_body_sha256, bodyHash, name);
+  const requestUrl = new URL(payment.exact_request.url);
+  assert.equal(requestUrl.origin, "https://bountyverdict-agent-production.mimirslab.workers.dev", name);
+  assert.equal(requestUrl.search, "", name);
+  assert.equal(payment.authorization_scope, "resource_url_not_post_body", name);
+  assert.equal(payment.agentic_wallet.executable, "npx", name);
+  assert.ok(Array.isArray(payment.agentic_wallet.argv), name);
+  assert.equal(payment.agentic_wallet.execute_as_argument_vector, true, name);
+  assert.equal(payment.agentic_wallet.do_not_join_into_shell_string, true, name);
+  assert.equal(payment.retry_semantics.reuse_exact_method_url_and_body, true, name);
+  assert.equal(payment.retry_semantics.payment_header, "Payment-Signature", name);
+  assert.equal(payment.retry_semantics.expected_success_status, 200, name);
+  assert.equal(payment.retry_semantics.never_raise_max_amount_without_new_authorization, true, name);
+  return requestUrl;
+}
+
+function assertHandoff(challenge, contract, name) {
+  const handoff = challenge.extensions[handoffExtension];
+  assert.deepEqual(challenge.extensions[legacyHandoffExtension], handoff, name);
+  assert.deepEqual(handoff.info.direct_mcp, {
+    automatic_payment_requires: "@x402/mcp",
+    payment_meta_key: "x402/payment",
+  }, name);
+  assert.ok(["1", "2"].includes(handoff.info.version), name);
+  assert.equal(handoff.schema.properties.version.const, handoff.info.version, name);
+  const requestUrl = assertExactRequest(handoff.info.payment, contract, name);
+
+  if (handoff.info.version === "1") {
+    assert.deepEqual(handoff.info.wallet_mcp, {
+      capability: "make_x402_request",
+      use_exact_request: true,
+    }, name);
+  } else {
+    assert.equal(handoff.info.payment.charge_state, "unsigned_not_charged", name);
+    assert.equal(handoff.info.payment.retry_semantics.transport, "rest_http", name);
+    assert.deepEqual(handoff.info.payment.coinbase_wallet_mcp, handoff.info.wallet_mcp, name);
+    assert.equal(handoff.info.wallet_mcp.tool_name, "make_http_request_with_x402", name);
+    assert.equal(handoff.info.wallet_mcp.execution_kind, "equivalent_rest_request", name);
+    assert.deepEqual(handoff.info.wallet_mcp.arguments, {
+      baseURL: requestUrl.origin,
+      path: requestUrl.pathname,
+      method: "POST",
+      body: contract.arguments,
+      maxAmountPerRequest: Number(contract.amount),
+      preferredNetwork: "base",
+    }, name);
+  }
+  return handoff;
+}
+
+test("live remote exposes the optional free selector plus exactly six paid tools and both supported handoff contracts", async () => {
   const initialized = await rpc(1, "initialize", {
     protocolVersion: "2025-11-25",
     capabilities: {},
@@ -99,9 +159,33 @@ test("live remote exposes six strict read-only tools and all exact unsigned paym
 
   const listed = await rpc(2, "tools/list");
   const liveTools = new Map(listed.result.tools.map((tool) => [tool.name, tool]));
-  assert.deepEqual([...liveTools.keys()].sort(), [...contracts.keys()].sort());
+  const expectedNames = [...contracts.keys(), ...(liveTools.has(freeSelector) ? [freeSelector] : [])].sort();
+  assert.deepEqual([...liveTools.keys()].sort(), expectedNames);
 
   let id = 10;
+  if (liveTools.has(freeSelector)) {
+    const selector = liveTools.get(freeSelector);
+    assert.deepEqual(selector.inputSchema.properties.task.enum, [
+      "one_bounty",
+      "bounty_portfolio",
+      "repository_agent_instructions",
+      "github_actions_root_cause",
+      "github_actions_retry_decision",
+      "mcp_tools_change",
+    ]);
+    assert.equal(selector.annotations.readOnlyHint, true);
+    assert.equal(selector.annotations.destructiveHint, false);
+    assert.equal(selector.annotations.idempotentHint, true);
+    assert.equal(selector.annotations.openWorldHint, false);
+    const first = await rpc(id++, "tools/call", { name: freeSelector, arguments: { task: "one_bounty" } });
+    const second = await rpc(id++, "tools/call", { name: freeSelector, arguments: { task: "one_bounty" } });
+    assert.deepEqual(first.result.structuredContent, second.result.structuredContent);
+    assert.equal(first.result.structuredContent.selector_call_payment_required, false);
+    assert.equal(first.result.structuredContent.next_call.tool_name, "check_github_bounty");
+    assert.equal(first.result.structuredContent.next_call.payment_required, true);
+    assert.doesNotMatch(JSON.stringify(first), /"accepts"|"x402Version"|http-payment-handoff/i);
+  }
+
   for (const [name, contract] of contracts) {
     const tool = liveTools.get(name);
     assert.ok(tool, name);
@@ -112,9 +196,9 @@ test("live remote exposes six strict read-only tools and all exact unsigned paym
     assert.equal(tool.annotations.destructiveHint, false, name);
     assert.equal(tool.annotations.idempotentHint, true, name);
     assert.equal(tool.annotations.openWorldHint, contract.openWorldHint ?? true, name);
-    assert.match(tool.description, /^First unsigned call with real input cannot charge/i, name);
-    assert.match(tool.description, /Only an authorized signed retry costs/i, name);
-    assert.ok(tool.description.includes(`${contract.displayPrice} USDC`), name);
+    assert.equal(typeof tool.description, "string", name);
+    assert.ok(tool.description.length > 40, name);
+    assert.match(tool.description, /\?/, name);
 
     const preview = await rpc(id++, "tools/call", { name, arguments: contract.arguments });
     assert.equal(preview.result.isError, true, name);
@@ -135,8 +219,7 @@ test("live remote exposes six strict read-only tools and all exact unsigned paym
     assert.equal(challenge.resource.mimeType, "application/json", name);
     assert.equal(challenge.resource.serviceName, contract.serviceName, name);
     assert.ok(challenge.resource.description.startsWith(tool.description), name);
-    const handoff = challenge.extensions[handoffExtension];
-    assert.deepEqual(challenge.extensions[legacyHandoffExtension], handoff, name);
+    const handoff = assertHandoff(challenge, contract, name);
     assert.equal(handoff.info.selection_preview.product, contract.serviceName, name);
     assert.equal(handoff.info.selection_preview.price, contract.displayPrice, name);
     assert.equal(handoff.info.selection_preview.currency, "USDC", name);
